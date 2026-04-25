@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Events</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+body{
+margin:0;
+padding:0;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+.top-nav{
+position:fixed;
+top:20px;
+right:30px;
+display:flex;
+gap:15px;
+z-index:1000;
+}
+
+.top-nav a{
+text-decoration:none;
+color:white;
+background:rgba(255,255,255,0.18);
+padding:10px 18px;
+border-radius:30px;
+backdrop-filter:blur(10px);
+font-weight:bold;
+box-shadow:0 4px 12px rgba(0,0,0,0.25);
+transition:0.3s;
+font-size:15px;
+}
+
+.top-nav a:hover{
+background:#ffffff;
+color:#7b2ff7;
+transform:translateY(-3px);
+}
+
+.main-title{
+position:absolute;
+top:30px;
+left:40px;
+color:white;
+font-size:34px;
+font-weight:bold;
+text-shadow:2px 2px 10px rgba(0,0,0,0.5);
+}
+
+.events-container{
+width:100%;
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:25px;
+padding-top:130px;
+padding-bottom:40px;
+}
+
+.event-card{
+width:300px;
+padding:25px;
+border-radius:20px;
+background:rgba(255,255,255,0.14);
+backdrop-filter:blur(12px);
+box-shadow:0 8px 20px rgba(0,0,0,0.25);
+color:white;
+text-align:center;
+transition:0.3s;
+}
+
+.event-card:hover{
+transform:translateY(-8px);
+}
+
+.event-card h2{
+font-size:26px;
+margin-bottom:10px;
+color:#ffd86f;
+}
+
+.event-card p{
+font-size:16px;
+font-weight:500;
+margin:8px 0;
+color:#f5f5f5;
+}
+
+.event-card button{
+margin-top:10px;
+padding:10px 15px;
+border:none;
+border-radius:20px;
+font-weight:bold;
+cursor:pointer;
+margin-right:5px;
+}
+
+.register-btn{
+background:linear-gradient(to right,#00c6ff,#0072ff);
+color:white;
+}
+
+.delete-btn{
+background:linear-gradient(to right,#ff416c,#ff4b2b);
+color:white;
+}
+
+.footer{
+text-align:center;
+color:white;
+padding:20px;
+font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<h1 class="main-title">Upcoming Events</h1>
+
+<div class="top-nav">
+<a href="create-event.html">Create Event</a>
+<a href="my-registrations.html">My Registrations</a>
+<a href="login.html">Logout</a>
+</div>
+
+<div class="events-container" id="eventsList"></div>
+
+<div class="footer">
+<b>© 2026 Event Management System | Developed by Team SPYY</b>
+</div>
+
+<script>
+
+// Load events
+fetch("http://localhost:5000/api/events")
+.then(res => res.json())
+.then(data => {
+
+let output = "";
+
+// get deleted events
+let deletedEvents = JSON.parse(localStorage.getItem("deletedEvents")) || [];
+
+data.data.forEach(event => {
+
+if(deletedEvents.includes(event.title)){
+return;
+}
+
+output += `
+<div class="event-card">
+<h2>${event.title}</h2>
+<p>Date: ${event.date}</p>
+<p>Location: ${event.location}</p>
+
+<button class="register-btn"
+onclick="registerEvent('${event.title}','${event.date}','${event.location}')">
+Register
+</button>
+
+<button class="delete-btn"
+onclick="deleteEvent('${event.title}')">
+Delete
+</button>
+
+</div>
+`;
+});
+
+document.getElementById("eventsList").innerHTML = output;
+
+})
+.catch(err => {
+console.log(err);
+});
+
+// Register
+function registerEvent(title, date, location){
+
+let registrations = JSON.parse(localStorage.getItem("registrations")) || [];
+
+registrations.push({ title, date, location });
+
+localStorage.setItem("registrations", JSON.stringify(registrations));
+
+// no popup
+window.location.href = "my-registrations.html";
+
+}
+
+// Delete
+function deleteEvent(title){
+
+let registrations = JSON.parse(localStorage.getItem("registrations")) || [];
+registrations = registrations.filter(item => item.title !== title);
+localStorage.setItem("registrations", JSON.stringify(registrations));
+
+let deletedEvents = JSON.parse(localStorage.getItem("deletedEvents")) || [];
+deletedEvents.push(title);
+localStorage.setItem("deletedEvents", JSON.stringify(deletedEvents));
+
+// no popup
+location.reload();
+
+}
+
+</script>
+
+</body>
+</html>

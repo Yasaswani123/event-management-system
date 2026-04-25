@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="box">
+  <h1>Welcome Back</h1>
+
+  <!-- IMPORTANT: IDs added -->
+  <input type="email" id="email" placeholder="Enter Email">
+
+  <input type="password" id="password" placeholder="Enter Password">
+
+  <!-- ONLY ONE BUTTON -->
+  <button onclick="login()">Login</button>
+
+  <p>Don't have account? <a href="register.html">Register</a></p>
+</div>
+
+<div class="footer">
+  <b>© 2026 Event Management System | Developed by Team SPYY</b>
+</div>
+
+<!-- SCRIPT -->
+<script>
+function login() {
+
+  let email = document.getElementById("email").value;
+  let password = document.getElementById("password").value;
+
+  // basic check
+  if(!email || !password){
+    alert("Please enter email and password");
+    return;
+  }
+
+  fetch("http://localhost:5000/api/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      email: email,
+      password: password
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+
+    alert(data.message);
+
+    // if login success → go to events page
+    if(data.success){
+      window.location.href = "events.html";
+    }
+
+  })
+  .catch(err => {
+    alert("Backend not connected");
+    console.log(err);
+  });
+
+}
+</script>
+
+</body>
+</html>
